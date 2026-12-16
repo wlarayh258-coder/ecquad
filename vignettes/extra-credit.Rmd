@@ -38,7 +38,7 @@ dat <- simulate_quad(beta, x, sigma, seed)
 knitr::kable(dat[, c("x", "y1")])   # the 30 (x, y) pairs to plot by hand
 ```
 
-## 3. Data entry
+## 4. Data entry
 
 ```{r import}
 ## Option A: typed by hand from your paper
@@ -48,12 +48,12 @@ compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
 ```{r}
 ## Option B: transcribed by an AI from your photo (record the tool and prompt)
 # tool：Chatgpt 6.3 Astra 
-# prompt: Extract the coordinates of the 30 points marked in black ink from the image. The x-values range from -7.5 to 7. Save the results as a CSV file named ai.csv.
+# prompt: Extract the coordinates of the 30 points marked in black ink from the image. The x-values range from -7.5 to 7.Round to one decimal place. Save the results as a CSV file named ai.csv.
 ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquad"))
 compare_datasets(data.frame(x = dat$x, y = dat$y1), ai)
 ```
 
-## 4. Fit
+## 5. Fit
 
 ```{r fit}
 res <- fit_quad(transform(paper, y1 = y), "y1", beta)
@@ -61,19 +61,19 @@ knitr::kable(res$table, digits = 3)
 res$sigma_hat
 ```
 
-## 5. Overlay
+## 6. Overlay
 
 ```{r overlay}
 plot_overlay(transform(paper, y1 = y), res$fit, beta)
 curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
 ```
 
-## 6. Do the standard errors mean what we say?
+## 7. Do the standard errors mean what we say?
 
 ```{r mc, cache = TRUE}
 knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
 ```
 
-## 7. Reflection
+## 8. Reflection
 
 Write 150-300 words (see the assignment).
