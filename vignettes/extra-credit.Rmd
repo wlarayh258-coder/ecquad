@@ -2,7 +2,7 @@
 title: "Extra credit: fitting a quadratic to hand-plotted data"
 author: "Yuehan Wang"
 date: "`r Sys.Date()`"
-output: rmarkdown::html_vignette
+output: rmarkdown::pdf_document
 vignette: >
   %\VignetteIndexEntry{Extra credit: fitting a quadratic to hand-plotted data}
   %\VignetteEngine{knitr::rmarkdown}
@@ -47,25 +47,33 @@ compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
 ```
 ```{r}
 ## Option B: transcribed by an AI from your photo (record the tool and prompt)
-# tool：Chatgpt 6.3 Astra 
+# tool: Chatgpt 6.3 Astra 
 # prompt: Extract the coordinates of the 30 points marked in black ink from the image. The x-values range from -7.5 to 7.Round to one decimal place. Save the results as a CSV file named ai.csv.
 ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquad"))
 compare_datasets(data.frame(x = dat$x, y = dat$y1), ai)
 ```
-
+There's no value differ by more than 0.05.The largest difference and RMSE are both 0.
 ## 5. Fit
 
 ```{r fit}
 res <- fit_quad(transform(paper, y1 = y), "y1", beta)
 knitr::kable(res$table, digits = 3)
-res$sigma_hat
+knitr::kable(data.frame(Assigned_Sigma = sigma,Estimated_Sigma = res$sigma_hat),digits = 3)
 ```
-
+```{r}
+X <- model.matrix(res$fit)
+sigma_hat <- summary(res$fit)$sigma
+cov_matrix <- sigma_hat^2 * solve(t(X) %*% X)
+sqrt(diag(cov_matrix))
+all.equal(sqrt(diag(cov_matrix)), summary(res$fit)$coefficients[, 2])
+```
+The square roots of its diagonal equal the standard errors from summary(lm).
 ## 6. Overlay
 
 ```{r overlay}
 plot_overlay(transform(paper, y1 = y), res$fit, beta)
 curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
+plot(res$fit, which = 1)
 ```
 
 ## 7. Do the standard errors mean what we say?
@@ -73,7 +81,20 @@ curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
 ```{r mc, cache = TRUE}
 knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
 ```
+The empirical standard deviations of all three coefficient estimates were close to their mean reported standard errors, and the coverage rates are all close to 95%.
+## 8 Refit
+```{r}
+Refit <- fit_quad(dat, "y", beta)
+knitr::kable(Refit$table, digits = 3)
+```
+Only the intercept estimate and its standard error changed in the first two decimals,showing the small error introduced by rounding.
 
-## 8. Reflection
+## 9. Reflection
+```{r}
+cov2cor(vcov(res$fit))
+```
+All three confidence intervals covered the true coefficients, but I would note expect them every time because 95% of the confidence intervals would cover the true coefficients and there still have 5% of the confidenc intervals would not.
+In my project, rounding introduced the largest observable error. The results of compare_datasets() analysis for both hand plot and ai transcription showsed no value differed by more than 0.05.And the largest difference and RMSE are both 0.Therefore, no error was added by plotting and transcription.
+The result of cov2cor(vcov(fit))shows that the intercept and quadratic coefficients estimates have the strongest correlated,which is -0.744.Since squared x is nonnegative, an increase in the coefficient of the quadratic term is usually offset by a decrease in the intercept, thus keeping the fitted value roughly constant and minimizing the sum of squared residuals.
+The AI identified all my 30 points correctly. If there’s an error, I could caught it by comparing the results with my manual transcription.
 
-Write 150-300 words (see the assignment).
